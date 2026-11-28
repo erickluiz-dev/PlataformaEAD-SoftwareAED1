@@ -1,0 +1,4 @@
+1|Edmundo Lindo|prof@ufg.br|123|1
+2|Luiz|aluno1@ufg.br|123|2
+3|Erick|aluno2@ufg.br|123|2
+4|Isabella|aluno3@ufg.br|123|2
