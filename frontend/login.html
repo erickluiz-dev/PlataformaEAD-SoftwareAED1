@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Plataforma EaD</title>
+</head>
+<body>
+    <header>
+        <h1>PLATAFORMA EaD</h1>
+    </header>
+
+    <main>
+        <h2>Login</h2>
+
+        <form action="/api/auth/login" method="post"
+              enctype="application/x-www-form-urlencoded">
+            <p>
+                <label for="email">Email:</label><br>
+                <input type="email" id="email" name="email"
+                       autocomplete="username" required>
+            </p>
+
+            <p>
+                <label for="senha">Senha:</label><br>
+                <input type="password" id="senha" name="senha"
+                       autocomplete="current-password" required>
+            </p>
+
+            <button type="submit">Entrar</button>
+        </form>
+
+        <p><a href="index.html">Voltar ao menu inicial</a></p>
+    </main>
+</body>
+</html>

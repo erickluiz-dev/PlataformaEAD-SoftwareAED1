@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcar aula como concluída - Plataforma EaD</title>
+</head>
+<body>
+    <header>
+        <h1>PLATAFORMA EaD</h1>
+    </header>
+
+    <main>
+        <h2>Marcar aula como concluída</h2>
+
+        <form action="/api/aulas/concluir" method="post"
+              enctype="application/x-www-form-urlencoded">
+            <label for="id_aula">ID da aula concluída:</label>
+            <br>
+            <input
+                type="number"
+                id="id_aula"
+                name="id_aula"
+                min="1"
+                step="1"
+                required
+            >
+            <br><br>
+            <button type="submit">Marcar como concluída</button>
+        </form>
+
+        <p><a href="/grade.html">Consultar grade curricular</a></p>
+        <p><a href="/discente.html">Voltar ao menu discente</a></p>
+    </main>
+</body>
+</html>
