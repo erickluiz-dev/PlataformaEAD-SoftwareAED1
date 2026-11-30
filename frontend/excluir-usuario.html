@@ -1,7 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Excluir usuário - Plataforma EaD</title></head><body>
-<header><h1>PLATAFORMA EaD</h1></header><main><h2>Excluir usuário</h2>
-<form action="#" method="post"><p><label>ID do usuário<br><input name="id_do_usuário" type="number" required></label></p><button type="submit" disabled>Enviar (rota em implementação)</button></form>
-<p>Esta página está mapeada ao menu original; a operação backend correspondente ainda será conectada.</p>
-<p><a href="/docente.html">Voltar ao menu docente</a></p></main></body></html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excluir usuário - Plataforma EaD</title>
+</head>
+<body>
+<header><h1>PLATAFORMA EaD</h1></header>
+<main>
+<h2>Excluir usuário</h2>
+<form action="/api/usuarios/excluir" method="post">
+  <p><label>ID do usuário<br><input name="id" type="number" min="1" required></label></p>
+  <button type="submit">Excluir</button>
+</form>
+<p><a href="/usuarios.html">Ver usuários cadastrados</a></p>
+<p><a href="/docente.html">Voltar ao menu docente</a></p>
+</main>
+</body>
+</html>

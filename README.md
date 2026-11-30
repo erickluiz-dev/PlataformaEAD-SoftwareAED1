@@ -1,124 +1,62 @@
-# Plataforma EaD - AED1
+# Plataforma EaD — AED1
 
-Sistema de gerenciamento acadêmico executado em terminal, desenvolvido em **C99** como projeto da disciplina **Algoritmos e Estruturas de Dados 1**, do curso de Bacharelado em Engenharia de Software do Instituto de Informática da Universidade Federal de Goiás.
+Sistema acadêmico de ensino a distância em **C (C99)** para o projeto de **Algoritmos e Estruturas de Dados 1**. Interface de terminal, perfis de **docente** e **discente**, com toda a modelagem baseada em **TADs, ponteiros, alocação dinâmica e listas encadeadas** — sem contêineres de alto nível.
 
-O projeto modela uma plataforma de ensino a distância com perfis de **docente** e **discente**, mantendo grades curriculares, avaliações, anotações, progresso, fórum, histórico recente e persistência em arquivos de texto. A implementação prioriza Tipos Abstratos de Dados (TADs), ponteiros e listas encadeadas dinâmicas, sem o uso de estruturas contêineres de alto nível.
+## Regra de progresso
 
-## Escopo acadêmico
+O progresso é calculado pelas **aulas válidas concluídas**, conforme a regra original. Materiais complementares não entram no cálculo. O percentual, por módulo e no curso completo, é:
 
-- Disciplina: Algoritmos e Estruturas de Dados 1
-- Docente: Prof. Edmundo Sérgio Spoto
-- Linguagem: C, padrão C99
-- Interface: terminal
-- Compiladores alvo: GCC/MinGW
-- Persistência: arquivos texto com delimitador `|`
+`aulas válidas concluídas ÷ total de aulas válidas`
 
-## Visão geral
-
-A plataforma separa as operações por perfil:
+## Perfis
 
 - **Docente:** gerencia cursos, módulos, aulas, usuários, avaliações e participa do fórum.
-- **Discente:** acessa aulas, marca conteúdos como concluídos, cria anotações, acompanha o progresso, exporta um caderno, consulta o ranking e participa do fórum.
+- **Discente:** acessa aulas, conclui aulas válidas, cria anotações, acompanha o progresso, exporta o caderno, consulta o ranking e participa do fórum.
 
-O sistema é carregado a partir da pasta `data/` na inicialização e salva as alterações em disco. Ao encerrar, libera a memória dinâmica utilizada pelas estruturas encadeadas.
+## Requisitos funcionais
 
-## Funcionalidades
+**RF01 — Gestão de Estrutura Curricular por Perfil Docente**
+Cadastro, edição e exclusão em cascata de Cursos, Módulos e Aulas (diferenciando aulas válidas de materiais complementares), restrito a usuários com perfil docente. Modelado por listas simplesmente encadeadas aninhadas em três níveis com nós descritores, onde cada Curso aponta para sua lista de Módulos e cada Módulo para sua lista de Aulas. Encadeamento no fim em O(1) via ponteiro de cauda após localizar o nó pai em O(C + M), e remoção em cascata com liberação recursiva de memória em O(M + A).
 
-### Docente
+**RF02 — Gestão de Anotações Indexadas por Timestamp**
+Criação, edição, listagem e remoção de anotações pessoais vinculadas a um segundo específico da aula (convertendo HH:MM:SS para inteiro em segundos) e ao identificador do aluno. Implementado como uma lista simplesmente encadeada ordenada crescentemente pelo tempo dentro de cada aula. Inserção ordenada, busca e remoção em O(n), e listagem cronológica em O(n), onde n é o total de anotações da aula.
 
-- Gerenciar cursos: cadastrar, listar, editar e excluir.
-- Gerenciar módulos: cadastrar, listar por meio da grade, editar e excluir.
-- Gerenciar aulas:
-  - definir título e duração em segundos;
-  - diferenciar aula válida de material complementar.
-- Cadastrar usuários docentes ou discentes.
-- Excluir usuários com remoção das referências associadas.
-- Lançar avaliações vinculadas a curso e aluno.
-- Consultar o ranking da turma.
-- Criar tópicos e respostas no fórum.
-- Listar todos os usuários cadastrados.
+**RF03 — Cálculo de Progresso Acadêmico por Módulo e Curso**
+Apuração do percentual individual de conclusão do aluno por módulo e no curso completo, contabilizando apenas aulas válidas e ignorando materiais complementares. Modelado por uma lista simplesmente encadeada de identificadores de aulas concluídas vinculada a cada discente, cruzada com a lista de aulas do módulo. Travessia sequencial em O(k × c), onde k é o total de conteúdos do módulo e c é o total de aulas concluídas pelo estudante.
 
-### Discente
+**RF04 — Exportação de Caderno de Estudos Estruturado**
+Geração de arquivo externo legível (`caderno_aluno_<id>.md`) reunindo todas as anotações de um aluno agrupadas hierarquicamente por Curso, Módulo e Aula, com timestamps formatados em `[HH:MM:SS]`. Realiza percurso completo nas listas encadeadas aninhadas filtrando pelo identificador do discente. Execução em tempo linear O(C + M + A + N), visitando uma única vez cada curso (C), módulo (M), aula (A) e anotação (N) em memória.
 
-- Autenticar-se pelo email e pela senha.
-- Consultar a grade curricular completa.
-- Registrar o acesso a aulas.
-- Marcar aulas válidas como concluídas.
-- Criar, editar, listar e remover anotações próprias.
-- Converter timestamps de `HH:MM:SS` para segundos e organizá-los cronologicamente.
-- Consultar o progresso global e o progresso por módulo e curso.
-- Exportar o caderno de estudos em Markdown.
-- Consultar o ranking de desempenho.
-- Criar tópicos e responder dúvidas no fórum.
-- Buscar aulas por ID ou palavra-chave no título.
-- Buscar palavras nas próprias anotações.
-- Consultar o histórico recente das últimas aulas acessadas.
+**RF05 — Gestão de Avaliações e Ranking de Desempenho**
+Registro de atividades avaliativas pelo docente, lançamento de notas e exibição da classificação ordenada da turma. Utiliza uma lista simplesmente encadeada de registros avaliativos mantida ordenada decrescentemente por nota na inserção. Inserção ordenada em O(p) e exibição direta do ranking em O(p) sem estruturas auxiliares de ordenação, sendo p o total de registros avaliativos.
 
-## Dados pré-cadastrados
+**RF06 — Fórum Colaborativo de Dúvidas e Respostas**
+Publicação de perguntas por discentes e inserção de respostas sequenciais por docentes ou colegas em cada tópico. Estruturado como uma lista simplesmente encadeada principal de tópicos com nó descritor, onde cada tópico aponta para o descritor de uma sublista simplesmente encadeada de respostas em ordem cronológica. Inserção de novo tópico no fim em O(1) e inserção de resposta no fim em O(1) após localizar o tópico em O(t), sendo t o total de tópicos.
 
-Os registros distribuídos na pasta `data/` representam um ambiente pronto para demonstração.
+**RF07 — Histórico de Acessos Recentes do Discente**
+Registro das últimas 5 aulas acessadas pelo aluno na sessão para retomada rápida dos estudos. Implementado como uma lista duplamente encadeada limitada a 5 posições (`MAX_HISTORICO = 5`) por estudante com nó descritor. Inserção na cabeça em O(1) e remoção do registro mais antigo na cauda em O(1) real, garantida pelo ponteiro `fim->anterior`.
 
-### Credenciais atuais
+**RF08 — Busca Linear Filtrada de Conteúdos e Anotações**
+Localização de aulas por código identificador exato ou pesquisa de anotações do estudante por palavra-chave no texto. Utiliza varredura sequencial direta nas listas encadeadas de aulas e anotações com comparação de inteiros ou substrings (`strstr`). Custo linear O(C + M + A + N) no pior caso até encontrar a correspondência ou percorrer toda a estrutura.
 
-| Perfil | Email | Senha |
-|---|---|---|
-| Docente | `prof@ufg.br` | `123` |
-| Discente | `aluno1@ufg.br` | `123` |
-| Discente | `aluno2@ufg.br` | `123` |
-| Discente | `aluno3@ufg.br` | `123` |
+## Requisitos não funcionais
 
-O arquivo atual de usuários contém um docente e três discentes.
+**RNF01 — Persistência Contínua em Disco e Reconstrução de Ponteiros**
+Gravação integral de todas as listas encadeadas em 9 arquivos de texto estruturados por delimitador (`|`), salvando apenas identificadores numéricos e dados primitivos, sem gravar endereços de memória RAM. Na abertura, os arquivos são lidos em ordem hierárquica e todos os encadeamentos de ponteiros e descritores são reconstruídos dinamicamente.
 
-### Massa de dados atual
+**RNF02 — Encapsulamento Estrito de TADs**
+Separação entre definição de structs e assinaturas em `include/*.h`, implementação das operações de ponteiros em `src/*.c` e interface em `src/main.c`. Nenhuma função interna de manipulação de lista executa leitura de teclado (`scanf`, `fgets`) ou impressão em tela (`printf`).
 
-Os arquivos atuais carregam:
+**RNF03 — Integridade e Saneamento de Memória Dinâmica**
+Verificação obrigatória de retorno nulo (`NULL`) após cada alocação dinâmica (`malloc`) e liberação explícita de memória (`free`) nas exclusões em cascata e em `liberar_sistema()` ao encerrar, evitando vazamentos.
 
-| Conteúdo | Quantidade |
-|---|---:|
-| Cursos | 2 |
-| Módulos | 4 |
-| Conteúdos/aulas | 10 |
-| Aulas válidas | 8 |
-| Materiais complementares | 2 |
-| Discentes cadastrados | 3 |
-| Anotações | 9 |
-| Aulas concluídas registradas | 5 |
-| Avaliações | 5 |
-| Tópicos no fórum | 3 |
-| Respostas no fórum | 4 |
+**RNF04 — Segregação de Perfis e Controle de Acesso**
+Identificação obrigatória do usuário na entrada, diferenciando Docente (`perfil = 1`) e Discente (`perfil = 2`), bloqueando operações administrativas (cadastro/exclusão de cursos, módulos, aulas, usuários e lançamento de notas) para contas de aluno.
 
-Os cursos são:
+**RNF05 — Validação Defensiva de Entradas e Compatibilidade**
+Leitura de textos em `utils.c` e `persistencia.c` com `fgets` e `strcspn(linha, "\r\n")` para compatibilidade CRLF/LF, descarte de resíduos de buffer, substituição automática do caractere delimitador `|` por `-` e validação do formato temporal `HH:MM:SS`.
 
-1. Algoritmos e Estruturas de Dados 1
-2. Banco de Dados Relacionais
-
-O aluno `aluno1@ufg.br` possui 5 das 7 aulas válidas registradas como concluídas (71,4%). Os discentes `aluno2@ufg.br` e `aluno3@ufg.br` não possuem aulas concluídas pré-cadastradas.
-
-> Observação: a massa descrita neste README foi extraída dos arquivos atuais em `data/` e pode diferir de uma versão anterior do relatório acadêmico. Em caso de divergência, prevalece a implementação.
-
-## Estrutura dos dados
-
-Os dados em memória são organizados em uma hierarquia encadeada:
-
-```text
-ListaCursos
-└── NoCurso
-    └── ListaModulos
-        └── NoModulo
-            └── ListaAulas
-                └── NoAula
-                    └── ListaAnotacoes
-```
-
-Também existem:
-
-- `ListaUsuarios`, com sublistas de aulas concluídas e histórico recente por usuário;
-- `ListaAvaliacoes`, mantida ordenada por nota decrescente;
-- `ListaTopicos`, com uma sublista encadeada de respostas por tópico.
-
-Todos os descritores principais armazenam `inicio`, `fim` e `tamanho`, quando aplicável.
-
-## Tipos abstratos e estruturas encadeadas
+## Estruturas encadeadas
 
 | Estrutura | Implementação |
 |---|---|
@@ -133,19 +71,23 @@ Todos os descritores principais armazenam `inicio`, `fim` e `tamanho`, quando ap
 | Tópicos do fórum | Lista simplesmente encadeada |
 | Respostas de cada tópico | Lista simplesmente encadeada aninhada |
 
-### Complexidades principais
+Hierarquia curricular em memória:
 
-- Inserção no fim de cursos, módulos, aulas, usuários e respostas: utilização de ponteiro de fim, com operação em tempo médio constante na estrutura diretamente localizada.
-- Inserção de anotação por timestamp: busca da posição e encadeamento em `O(n)`.
-- Histórico recente: inserção na cabeça e remoção da cauda em `O(1)`; máximo de cinco elementos.
-- Busca linear de aulas e anotações: `O(n)` no pior caso.
-- Progresso por módulo ou curso: percurso sequencial das aulas válidas e das aulas concluídas.
-- Ranking de avaliações: a lista já é mantida ordenada por nota na inserção; a leitura da classificação é direta em `O(p)`.
-- Exportação do caderno: percorrimento da hierarquia curricular e das anotações em `O(C + M + A + N)`.
+```text
+ListaCursos
+└── NoCurso
+    └── ListaModulos
+        └── NoModulo
+            └── ListaAulas
+                └── NoAula
+                    └── ListaAnotacoes
+```
+
+Os descritores armazenam `inicio`, `fim` e `tamanho` quando aplicável.
 
 ## Persistência
 
-Os dados ficam em `data/` e são gravados sem armazenar endereços de memória. Os nove arquivos são:
+Os dados ficam em `data/` e são gravados sem endereços de memória, reconstruindo os ponteiros na inicialização. Os nove arquivos são:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -159,113 +101,17 @@ Os dados ficam em `data/` e são gravados sem armazenar endereços de memória. 
 | `topicos.txt` | tópico, curso, autor, título e pergunta |
 | `respostas.txt` | tópico, resposta, autor e texto |
 
-Formato geral:
-
-```text
-campo1|campo2|campo3|campo4
-```
-
-Na inicialização, os arquivos são lidos na ordem hierárquica para reconstruir cursos, módulos, aulas, anotações, conclusões, avaliações e fórum em memória.
-
-O histórico de aulas acessadas é uma estrutura da sessão atual e não possui coluna ou arquivo específico na implementação atual de persistência.
-
-## Exportação do caderno
-
-Na opção de exportação do menu discente, o programa gera um arquivo chamado:
-
-```text
-caderno_aluno_<id>.md
-```
-
-O arquivo é criado no diretório de execução e agrupa as anotações pelo curso, módulo e aula. Os timestamps são exibidos no formato `[HH:MM:SS]`.
-
-Exemplo de estrutura:
-
-```markdown
-# Caderno de estudos - aluno 2
-
-## Algoritmos e Estruturas de Dados 1 > Introducao e complexidade > Visao geral da disciplina
-
-- [00:00:45] Revisar definicao de algoritmo antes da prova
-- [00:05:20] Complexidade O(1) aparece na insercao no fim do descritor
-```
-
-## Estrutura do projeto
-
-```text
-PlataformaEAD-SoftwareAED1/
-├── include/
-│   ├── anotacao.h
-│   ├── avaliacao.h
-│   ├── curso.h
-│   ├── forum.h
-│   ├── persistencia.h
-│   ├── usuario.h
-│   └── utils.h
-├── src/
-│   ├── anotacao.c
-│   ├── avaliacao.c
-│   ├── curso.c
-│   ├── forum.c
-│   ├── main.c
-│   ├── persistencia.c
-│   ├── usuario.c
-│   └── utils.c
-├── data/
-│   ├── usuarios.txt
-│   ├── cursos.txt
-│   ├── modulos.txt
-│   ├── aulas.txt
-│   ├── anotacoes.txt
-│   ├── concluidas.txt
-│   ├── avaliacoes.txt
-│   ├── topicos.txt
-│   └── respostas.txt
-├── sistema.exe
-├── README.md
-└── RELATORIO_FINAL.md
-```
-
-### Responsabilidade dos módulos
-
-| Arquivo | Responsabilidade |
-|---|---|
-| `main.c` | Interface textual, login, menus e chamadas às operações |
-| `usuario.c` | Usuários, autenticação, aulas concluídas e histórico |
-| `curso.c` | Cursos, módulos, aulas e cálculo de progresso |
-| `anotacao.c` | CRUD e ordenação das anotações |
-| `avaliacao.c` | Avaliações e ranking por nota |
-| `forum.c` | Tópicos e respostas |
-| `persistencia.c` | Carga, gravação, exclusões em cascata e exportação |
-| `utils.c` | Leituras defensivas e conversão de horários |
-| `*.h` | Contratos das TADs e constantes compartilhadas |
-
-## Regras e validações
-
-- Operações administrativas são mostradas apenas no perfil docente.
-- O login exige um email e uma senha cadastrados.
-- Um usuário não pode criar, editar ou remover uma anotação de outro aluno.
-- Os IDs são gerados pelo maior ID utilizado na coleção correspondente.
-- A exclusão de curso, módulo, aula ou usuário tenta remover referências dependentes.
-- O caractere `|` é substituído por `-` nos textos para não quebrar o formato dos arquivos.
-- Leituras de texto usam `fgets` e removem `\r` e `\n` antes do processamento.
-- Timestamps são validados no formato `HH:MM:SS`.
-- Cada alocação dinâmica deve ser verificada contra `NULL`.
-- Ao finalizar, `liberar_sistema()` percorre e libera todas as estruturas.
+Formato geral: `campo1|campo2|campo3|campo4`.
 
 ## Compilação
 
-Na raiz do projeto:
+A partir da raiz do projeto, compile **apenas o terminal** (sem os arquivos `web_*`):
 
 ```bash
-gcc -Wall -Wextra -std=c99 -pedantic -g src/*.c -Iinclude -o sistema
+gcc -Wall -Wextra -std=c99 -pedantic -g src/main.c src/anotacao.c src/avaliacao.c src/curso.c src/forum.c src/persistencia.c src/usuario.c src/utils.c -Iinclude -o sistema
 ```
 
-No Windows, o executável gerado pode ser chamado de `sistema.exe`:
-
-```powershell
-gcc -Wall -Wextra -std=c99 -pedantic -g src/*.c -Iinclude -o sistema.exe
-```
+No Windows, o executável gerado pode ser chamado de `sistema.exe`.
 
 ## Execução
 
@@ -281,7 +127,33 @@ No Windows:
 .\sistema.exe
 ```
 
-O caderno exportado será criado na mesma pasta de onde o programa for executado.
+O caderno exportado é criado na pasta de onde o programa for executado.
+
+## Versão web
+
+Há também uma versão web (backend em C com Winsock + CryptoAPI e páginas HTML em `frontend/`). Ela usa uma entrada separada (`src/web_main.c` + `src/web_server.c`) e **não deve ser compilada junto com `src/main.c`**. O passo a passo de compilação, execução em `http://localhost:8080` e limitações está em [`README_EXECUCAO_WEB.md`](README_EXECUCAO_WEB.md).
+
+## Estrutura do projeto
+
+```text
+PlataformaEAD-SoftwareAED1/
+├── include/      # contratos das TADs e constantes compartilhadas
+├── src/          # implementações C99 (main.c = terminal; web_main.c/web_server.c = web)
+├── frontend/     # páginas HTML da versão web
+├── data/         # 9 arquivos texto de persistência
+├── README.md
+├── README_EXECUCAO_WEB.md
+└── RELATORIO_FINAL.md
+```
+
+## Credenciais de demonstração
+
+| Perfil | Email | Senha |
+|---|---|---|
+| Docente | `prof@ufg.br` | `123` |
+| Discente | `aluno1@ufg.br` | `123` |
+| Discente | `aluno2@ufg.br` | `123` |
+| Discente | `aluno3@ufg.br` | `123` |
 
 ## Integrantes
 
