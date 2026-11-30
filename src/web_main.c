@@ -6,7 +6,7 @@
 
 #define PASTA_DADOS "data"
 #define PASTA_FRONTEND "frontend"
-#define PORTA_WEB 8080
+#define PORTA_WEB 8081
 
 int main(void)
 {
@@ -19,7 +19,7 @@ int main(void)
     }
 
     printf("Plataforma EaD carregada.\n");
-    printf("Acesse: http://localhost:%d\n", PORTA_WEB);
+    printf("Acesse: http://127.0.0.1:%d\n", PORTA_WEB);
     printf("Pressione Ctrl+C para encerrar o servidor.\n");
 
     if (!iniciar_servidor_web(&sistema, PASTA_FRONTEND,

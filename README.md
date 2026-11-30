@@ -131,7 +131,7 @@ O caderno exportado é criado na pasta de onde o programa for executado.
 
 ## Versão web
 
-Há também uma versão web (backend em C com Winsock + CryptoAPI e páginas HTML em `frontend/`). Ela usa uma entrada separada (`src/web_main.c` + `src/web_server.c`) e **não deve ser compilada junto com `src/main.c`**. O passo a passo de compilação, execução em `http://localhost:8080` e limitações está em [`README_EXECUCAO_WEB.md`](README_EXECUCAO_WEB.md).
+Há também uma versão web (backend em C com Winsock + CryptoAPI e páginas HTML em `frontend/`). Ela usa uma entrada separada (`src/web_main.c` + `src/web_server.c`) e **não deve ser compilada junto com `src/main.c`**. O passo a passo de compilação, execução em `http://127.0.0.1:8081` e limitações está em [`README_EXECUCAO_WEB.md`](README_EXECUCAO_WEB.md).
 
 ## Estrutura do projeto
 

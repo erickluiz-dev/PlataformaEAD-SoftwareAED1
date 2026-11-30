@@ -92,17 +92,17 @@ Se a compilação apresentar erros, não tente iniciar um executável antigo. Co
 5. Iniciar o servidor web
 Ainda na raiz do projeto, execute:
 .\plataforma_ead_web.exe
-O programa carrega os dados da pasta data/ e inicia o servidor na porta 8080.
+O programa carrega os dados da pasta data/ e inicia o servidor em 127.0.0.1, na porta 8081.
 
 A mensagem esperada é semelhante a:
 Plataforma EaD carregada.
-Acesse: http://localhost:8080
+Acesse: http://127.0.0.1:8081
 Pressione Ctrl+C para encerrar o servidor.
 Mantenha essa janela do PowerShell aberta enquanto utilizar a aplicação. Para encerrar o servidor, pressione Ctrl+C.
 6. Acessar pelo navegador
 Abra:
 
-http://localhost:8080
+http://127.0.0.1:8081
 
 O servidor disponibiliza os arquivos HTML a partir da pasta frontend/.
 
@@ -113,10 +113,12 @@ Fluxo inicial:
 4. O backend valida as credenciais pela função original autenticar_usuario().
 5. O servidor cria a sessão e redireciona para o menu correspondente ao perfil.
 Use as credenciais de demonstração documentadas no README.md do projeto. Não utilize credenciais fictícias.
-7. Testar em outro dispositivo da rede
-Na implementação atual, o socket é associado ao endereço de loopback (INADDR_LOOPBACK). Portanto, o servidor aceita conexões locais pelo próprio computador, em localhost, e não fica disponível para outros dispositivos da rede.
+7. Endereço de acesso e acesso em rede
+O servidor escuta em 127.0.0.1 (loopback), na porta 8081. O endereço correto de acesso é:
 
-Para permitir acesso externo seria necessário alterar a configuração de bind, revisar firewall e controles de segurança. Não faça essa exposição para a rede antes de implementar as proteções adequadas.
+http://127.0.0.1:8081
+
+Esse endereço é acessível no computador que executa o servidor. Para permitir acesso a partir de outros dispositivos da rede, altere o bind em src/web_server.c de INADDR_LOOPBACK para INADDR_ANY (0.0.0.0), libere a porta 8081 no firewall e acesse pelo IP da máquina na rede (ex.: http://192.168.0.10:8081). Faça isso apenas com as devidas proteções de segurança.
 8. Executar a versão de terminal
 A versão de terminal continua separada e utiliza src/main.c.
 
@@ -137,8 +139,8 @@ Test-Path .\plataforma_ead_web.exe
 A página não abre
 Verifique:
 - Se o servidor continua em execução.
-- Se a URL é http://localhost:8080.
-- Se a porta 8080 já está sendo utilizada.
+- Se a URL é http://127.0.0.1:8081.
+- Se a porta 8081 já está sendo utilizada.
 - Se o processo foi iniciado a partir da raiz do projeto.
 - Se as pastas frontend/ e data/ estão presentes.
 A página retorna 404
@@ -167,6 +169,6 @@ Inicie:
 .\plataforma_ead_web.exe
 Acesse:
 
-http://localhost:8080
+http://127.0.0.1:8081
 
 Mantenha o terminal aberto durante o uso.
