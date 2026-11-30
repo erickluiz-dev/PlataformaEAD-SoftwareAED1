@@ -53,7 +53,29 @@ static void responder(SOCKET s, int status, const char *motivo,
                       const char *cabecalhos_extra)
 {
     char cab[2048];
-    int tam = (int)strlen(corpo);
+    const char *conteudo = corpo;
+    char *html_com_estilo = NULL;
+    int tam;
+
+    /* As paginas montadas pelo servidor tambem usam a folha base. */
+    if (strcmp(tipo, "text/html") == 0 &&
+        strstr(corpo, "</head>") != NULL &&
+        strstr(corpo, "rel=\"stylesheet\"") == NULL &&
+        strstr(corpo, "rel='stylesheet'") == NULL) {
+        const char *fim_head = strstr(corpo, "</head>");
+        const char estilo[] = "<link rel=\"stylesheet\" href=\"/base.css\">";
+        size_t prefixo = (size_t)(fim_head - corpo);
+        size_t tamanho = strlen(corpo) + sizeof(estilo);
+        html_com_estilo = (char *)malloc(tamanho);
+        if (html_com_estilo) {
+            memcpy(html_com_estilo, corpo, prefixo);
+            memcpy(html_com_estilo + prefixo, estilo, sizeof(estilo) - 1);
+            strcpy(html_com_estilo + prefixo + sizeof(estilo) - 1, fim_head);
+            conteudo = html_com_estilo;
+        }
+    }
+
+    tam = (int)strlen(conteudo);
     sprintf(cab,
         "HTTP/1.1 %d %s\r\n"
         "Content-Type: %s; charset=utf-8\r\n"
@@ -64,7 +86,8 @@ static void responder(SOCKET s, int status, const char *motivo,
         status, motivo, tipo, tam,
         cabecalhos_extra != NULL ? cabecalhos_extra : "");
     enviar_tudo(s, cab, (int)strlen(cab));
-    enviar_tudo(s, corpo, tam);
+    enviar_tudo(s, conteudo, tam);
+    free(html_com_estilo);
 }
 
 static void redirecionar(SOCKET s, const char *destino,
@@ -229,8 +252,11 @@ static void servir_arquivo(SOCKET s, const char *uri)
     long tamanho;
     char *conteudo;
     const char *nome = uri;
+    const char *tipo = "text/html; charset=utf-8";
 
     if (strcmp(uri, "/") == 0) nome = "/index.html";
+    if (strrchr(nome, '.') && strcmp(strrchr(nome, '.'), ".css") == 0)
+        tipo = "text/css; charset=utf-8";
     if (strstr(nome, "..") || strchr(nome, '\\')) {
         responder(s, 400, "Bad Request", "text/plain",
                   "Caminho invalido.", NULL);
@@ -263,9 +289,9 @@ static void servir_arquivo(SOCKET s, const char *uri)
     fclose(f);
     conteudo[tamanho] = '\0';
     sprintf(buffer,
-        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+        "HTTP/1.1 200 OK\r\nContent-Type: %s\r\n"
         "Content-Length: %ld\r\nCache-Control: no-store\r\n"
-        "Connection: close\r\n\r\n", tamanho);
+        "Connection: close\r\n\r\n", tipo, tamanho);
     enviar_tudo(s, buffer, (int)strlen(buffer));
     enviar_tudo(s, conteudo, (int)tamanho);
     free(conteudo);
@@ -395,8 +421,10 @@ static void pagina_grade(SOCKET cliente, const char *headers)
     }
 
     append_html(html, HTML_CAP, &used,
-        "<!doctype html><html lang='pt-BR'><meta charset='utf-8'>"
-        "<title>Grade curricular - Plataforma EaD</title><body>"
+        "<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+        "<title>Grade curricular - Plataforma EaD</title>"
+        "<link rel='stylesheet' href='/grade.css'></head><body>"
         "<header><h1>PLATAFORMA EaD</h1><p>Bem-vindo, ");
     append_escaped(html, HTML_CAP, &used, usuario->dados.nome);
     append_html(html, HTML_CAP, &used,

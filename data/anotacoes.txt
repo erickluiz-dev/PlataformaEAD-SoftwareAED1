@@ -5,6 +5,5 @@
 2|3|2|120|Comparar O(n) de busca linear com O(1) da cauda
 4|5|2|180|O ponteiro anterior permite remover a cauda em O(1)
 4|6|2|600|Reescrever exercicio 2 usando lista duplamente encadeada
-5|7|3|90|Historico limitado a 5 aulas acessadas
 9|8|2|240|WHERE filtra linhas antes do GROUP BY
 10|9|3|60|Rever INNER JOIN e chaves estrangeiras
